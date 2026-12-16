@@ -26,11 +26,22 @@
 <div id="ov"><div id="md"><h1>How are you playing?</h1><div id="mb"><button data-md="p">Play on PC<small>Keyboard and mouse</small></button><button data-md="m">Play on Mobile<small>Touch controls</small></button></div></div>
 <div id="intro" hidden><h1 id="ot">Through the darkness, a child wakes.</h1>
 <button id="cont" hidden>Continue</button><button id="go">Wake</button>
-<p id="od"></p><button id="chm">Change controls</button></div></div>
+<p id="od"></p><button id="onlineOpen">Play Online</button><button id="chm">Change controls</button></div>
+<div id="onlinePanel" hidden>
+<h1>Void-Born Online</h1>
+<p id="onlineStatus">Connect to a multiplayer server to create or join a lobby.</p>
+<label>Server address<input id="mpServer" type="url" placeholder="wss://your-server.example"></label>
+<label>Your username<input id="mpName" maxlength="18" autocomplete="nickname" placeholder="Voidwalker"></label>
+<div class="mpActions"><button id="mpCreate">Create Lobby</button></div>
+<div class="mpJoin"><label>Invite code<input id="mpCode" maxlength="6" autocomplete="off" placeholder="ABC123"></label><button id="mpJoin">Join Lobby</button></div>
+<div id="mpLobby" hidden><h2>Lobby <span id="mpCodeDisplay"></span></h2><p id="mpHost"></p><ul id="mpPlayers"></ul><p class="mpNote">Lobby networking is ready. Shared movement and gameplay synchronization are the next milestone.</p><button id="mpLeave">Leave Lobby</button></div>
+<button id="onlineClose">Back</button>
+</div></div>
 <script src="player.js" defer></script>
 <script src="generation.js" defer></script>
 <script src="enemies.js" defer></script>
 <script src="rendering.js" defer></script>
 <script src="game.js" defer></script>
+<script src="multiplayer.js" defer></script>
 </body>
 </html>
