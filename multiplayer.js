@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id),panel=$("mp-panel");if(!panel)return;
- const API_BASE="https://void-born-multiplayer.WORKERS_SUBDOMAIN.workers.dev";
+ const API_BASE="https://void-born-multiplayer.dominik112911.workers.dev";
  let socket=null,roomCode=null,remotePlayers=new Map(),lastSent=0;
  let playerId=localStorage.getItem("voidborn_player_id");
  if(!playerId){playerId=crypto.randomUUID().replace(/-/g,"");localStorage.setItem("voidborn_player_id",playerId);}
@@ -35,6 +35,6 @@
  $("mp-leave").addEventListener("click",()=>{if(socket)socket.close(1000,"Player left");socket=null;roomCode=null;remotePlayers.clear();showLobby(false);status("You left the lobby.");});
  window.addEventListener("beforeunload",()=>{if(socket)socket.close();});
  const originalDraw=window.draw;
- if(typeof originalDraw==="function")window.draw=function(dark){originalDraw(dark);if(!remotePlayers.size||!window.p||!window.c||!window.x)return;const w=c.clientWidth,h=c.clientHeight;for(const player of remotePlayers.values()){if(player.realm!==window.realm)continue;const sx=w/2+player.x-p.x,sy=h/2+player.y-p.y;if(sx< -40||sy< -40||sx>w+40||sy>h+40)continue;x.fillStyle="#7ef0e055";x.beginPath();x.arc(sx,sy,22,0,Math.PI*2);x.fill();x.fillStyle="#7ef0e0";x.beginPath();x.arc(sx,sy,13,0,Math.PI*2);x.fill();x.fillStyle="#140a24";x.beginPath();x.arc(sx,sy,4,0,Math.PI*2);x.fill();x.fillStyle="#e8ddc8";x.font="12px Georgia";x.textAlign="center";x.fillText(player.name,sx,sy-23);}};
- window.setInterval(()=>{if(socket&&socket.readyState===WebSocket.OPEN&&window.run&&window.p&&performance.now()-lastSent>=100){lastSent=performance.now();socket.send(JSON.stringify({type:"state",x:p.x,y:p.y,realm:window.realm}));}},50);
+ if(typeof originalDraw==="function")window.draw=function(dark){originalDraw(dark);if(!remotePlayers.size||!p||!c||!x)return;const w=c.clientWidth,h=c.clientHeight;for(const player of remotePlayers.values()){if(player.realm!==realm)continue;const sx=w/2+player.x-p.x,sy=h/2+player.y-p.y;if(sx< -40||sy< -40||sx>w+40||sy>h+40)continue;x.fillStyle="#7ef0e055";x.beginPath();x.arc(sx,sy,22,0,Math.PI*2);x.fill();x.fillStyle="#7ef0e0";x.beginPath();x.arc(sx,sy,13,0,Math.PI*2);x.fill();x.fillStyle="#140a24";x.beginPath();x.arc(sx,sy,4,0,Math.PI*2);x.fill();x.fillStyle="#e8ddc8";x.font="12px Georgia";x.textAlign="center";x.fillText(player.name,sx,sy-23);}};
+ window.setInterval(()=>{if(socket&&socket.readyState===WebSocket.OPEN&&run&&p&&performance.now()-lastSent>=100){lastSent=performance.now();socket.send(JSON.stringify({type:"state",x:p.x,y:p.y,realm:realm}));}},50);
 })();
