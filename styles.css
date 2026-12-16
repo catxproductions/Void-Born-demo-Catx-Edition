@@ -44,3 +44,17 @@ body[data-mode=m] #acts{display:flex}
 #intro:not([hidden]){display:contents}
 @keyframes in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#ot,#go,#od,#cont{animation:none}}
+
+#onlineOpen{border-color:var(--soul)}
+#onlinePanel:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:12px;width:min(420px,100%);max-height:90vh;overflow-y:auto}
+#onlinePanel h1{font-size:26px;font-weight:400;font-style:italic}
+#onlinePanel h2{font-size:18px;font-weight:400}
+#onlinePanel label{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;font-size:12px}
+#onlinePanel input{width:100%;padding:10px;background:#140a24;border:1px solid var(--rift);border-radius:4px;color:var(--bone);font:inherit}
+#onlineStatus{font-size:13px;opacity:.85;max-width:42ch}
+.mpActions,.mpJoin{display:flex;gap:8px;width:100%;align-items:end}
+.mpJoin label{flex:1}
+#mpLobby{width:100%;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--soul);background:#140a24}
+#mpLobby[hidden]{display:none}
+#mpPlayers{padding-left:20px;text-align:left}
+.mpNote{font-size:12px;opacity:.75}
