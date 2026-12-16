@@ -1,121 +1,43 @@
 (() => {
-  const el = id => document.getElementById(id);
-  const panel = el("onlinePanel");
-  if (!panel) return;
-
-  let socket = null;
-  let playerId = null;
-  let lobbyCode = null;
-  let hostId = null;
-  let players = [];
-
-  const status = message => { el("onlineStatus").textContent = message; };
-  const renderPlayers = () => {
-    const list = el("mpPlayers");
-    list.replaceChildren();
-    for (const player of players) {
-      const item = document.createElement("li");
-      item.textContent = player.name + (player.id === hostId ? " (Host)" : "") + (player.id === playerId ? " (You)" : "");
-      list.append(item);
-    }
-    el("mpHost").textContent = "Host: " + ((players.find(p => p.id === hostId) || {}).name || "Unknown");
-  };
-  const showLobby = () => {
-    el("mpLobby").hidden = !lobbyCode;
-    if (lobbyCode) {
-      el("mpCodeDisplay").textContent = lobbyCode;
-      renderPlayers();
-    }
-  };
-  const send = payload => {
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
-  };
-
-  function connect(action) {
-    const address = el("mpServer").value.trim();
-    const name = el("mpName").value.trim() || "Voidwalker";
-    if (!/^wss?:\/\//i.test(address)) {
-      status("Enter a WebSocket server address beginning with ws:// or wss://.");
-      return;
-    }
-    if (socket) socket.close();
-    localStorage.setItem("voidborn_mp_server", address);
-    status("Connecting…");
-    socket = new WebSocket(address);
-    socket.addEventListener("open", () => {
-      status("Connected. Joining lobby…");
-      send(action === "create" ? { type: "create", name } : { type: "join", name, code: el("mpCode").value.trim().toUpperCase() });
-    });
-    socket.addEventListener("message", event => {
-      let message;
-      try { message = JSON.parse(event.data); } catch { return; }
-      if (message.type === "welcome") {
-        playerId = message.playerId;
-        lobbyCode = message.code;
-        hostId = message.hostId;
-        players = message.players || [];
-        status("Lobby ready. Share the invite code with your friends.");
-        showLobby();
-      } else if (message.type === "playerJoined") {
-        if (!players.some(p => p.id === message.player.id)) players.push(message.player);
-        renderPlayers();
-        status(message.player.name + " joined the lobby.");
-      } else if (message.type === "playerLeft") {
-        players = players.filter(p => p.id !== message.playerId);
-        renderPlayers();
-        status(message.playerName + " left the lobby.");
-      } else if (message.type === "hostChanged") {
-        hostId = message.hostId;
-        renderPlayers();
-        status(message.hostName + " is now the host.");
-      } else if (message.type === "playerState") {
-        const index = players.findIndex(p => p.id === message.player.id);
-        if (index >= 0) players[index] = message.player;
-      } else if (message.type === "left") {
-        lobbyCode = null;
-        players = [];
-        showLobby();
-        status("You left the lobby.");
-      } else if (message.type === "error") {
-        status(message.message || "The multiplayer server returned an error.");
-      }
-    });
-    socket.addEventListener("close", () => {
-      if (lobbyCode) status("Disconnected from the lobby server.");
-      lobbyCode = null;
-      players = [];
-      showLobby();
-    });
-    socket.addEventListener("error", () => status("Could not connect. Check the server address and try again."));
-  }
-
-  el("mpServer").value = localStorage.getItem("voidborn_mp_server") || "";
-  el("onlineOpen").addEventListener("click", () => {
-    el("intro").hidden = true;
-    panel.hidden = false;
+ const $=id=>document.getElementById(id),panel=$("mp-panel");if(!panel)return;
+ const API_BASE="https://void-born-multiplayer.dominik112911.workers.dev";
+ let socket=null,roomCode=null,remotePlayers=new Map(),lastSent=0;
+ let playerId=localStorage.getItem("voidborn_player_id");
+ if(!playerId){playerId=crypto.randomUUID().replace(/-/g,"");localStorage.setItem("voidborn_player_id",playerId);}
+ const status=s=>$("mp-status").textContent=s;
+ const name=()=>$("mp-name").value.trim().slice(0,18)||"Voidwalker";
+ const showLobby=v=>{$("mp-lobby").hidden=!v;$("mp-connect").hidden=v;};
+ function roster(extra=[]){const list=$("mp-player-list");list.replaceChildren();const all=[{id:playerId,name:name()},...remotePlayers.values()];for(const p of all){const li=document.createElement("li");li.textContent=p.name+(p.id===playerId?" (You)":"");list.append(li);} }
+ function connect(code){
+  if(socket)socket.close();status("Connecting to lobby…");
+  const url=new URL(API_BASE+"/api/rooms/"+encodeURIComponent(code));url.searchParams.set("playerId",playerId);url.searchParams.set("name",name());
+  socket=new WebSocket(url.toString().replace(/^https:/,"wss:").replace(/^http:/,"ws:"));
+  socket.addEventListener("open",()=>status("Connected. Joining lobby…"));
+  socket.addEventListener("message",event=>{let m;try{m=JSON.parse(event.data)}catch{return}
+   if(m.type==="snapshot"){roomCode=m.code;remotePlayers=new Map((m.players||[]).filter(p=>p.id!==playerId).map(p=>[p.id,p]));$("mp-code-display").textContent=roomCode;roster();showLobby(true);status("Lobby ready. Share the code with up to three friends.");}
+   else if(m.type==="player-joined"){remotePlayers.set(m.player.id,m.player);roster();status(m.player.name+" joined the lobby.");}
+   else if(m.type==="player-left"){remotePlayers.delete(m.playerId);roster();status("A player left the lobby.");}
+   else if(m.type==="player-state"){if(m.player.id!==playerId)remotePlayers.set(m.player.id,m.player);}
   });
-  el("onlineClose").addEventListener("click", () => {
-    panel.hidden = true;
-    el("intro").hidden = false;
-  });
-  el("mpCreate").addEventListener("click", () => connect("create"));
-  el("mpJoin").addEventListener("click", () => {
-    if (!/^[A-Z0-9]{6}$/i.test(el("mpCode").value.trim())) {
-      status("Invite codes are six letters or numbers.");
-      return;
-    }
-    connect("join");
-  });
-  el("mpLeave").addEventListener("click", () => {
-    send({ type: "leave" });
-    if (socket) socket.close();
-    socket = null;
-    lobbyCode = null;
-    players = [];
-    showLobby();
-    status("You left the lobby.");
-  });
-  window.addEventListener("beforeunload", () => {
-    if (socket) socket.close();
-  });
+  socket.addEventListener("close",()=>{roomCode=null;remotePlayers.clear();showLobby(false);status("Disconnected from the lobby.");});
+  socket.addEventListener("error",()=>status("Could not connect. Check the invite code and try again."));
+ }
+ async function createLobby(){
+  status("Creating a private lobby…");
+  try{const r=await fetch(API_BASE+"/api/rooms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({playerId,name:name()})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Could not create lobby.");connect(data.code);}
+  catch(e){status(e.message||"Could not reach the multiplayer service.");}
+ }
+ $("mp-open").addEventListener("click",()=>{$("menu").hidden=true;panel.hidden=false;$("mp-name").value=localStorage.getItem("voidborn_player_name")||"";});
+ $("mp-back").addEventListener("click",()=>{if(socket)socket.close();socket=null;roomCode=null;remotePlayers.clear();panel.hidden=true;$("menu").hidden=false;});
+ $("mp-create").addEventListener("click",()=>{localStorage.setItem("voidborn_player_name",name());createLobby();});
+ $("mp-join").addEventListener("click",()=>{const code=$("mp-invite").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){status("Invite codes must be six letters or numbers.");return;}localStorage.setItem("voidborn_player_name",name());connect(code);});
+ $("mp-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode||"");status("Invite code copied.");}catch{status("Your invite code is "+roomCode+". Copy it manually.");}});
+ $("mp-start-new").addEventListener("click",()=>{panel.hidden=true;if(typeof showSlots==="function")showSlots("new");});
+ $("mp-load-save").addEventListener("click",()=>{panel.hidden=true;if(typeof showSlots==="function")showSlots("load");});
+ $("slot-back").addEventListener("click",()=>{if(socket&&socket.readyState===WebSocket.OPEN){$("menu").hidden=true;panel.hidden=false;}});
+ $("mp-leave").addEventListener("click",()=>{if(socket)socket.close(1000,"Player left");socket=null;roomCode=null;remotePlayers.clear();showLobby(false);status("You left the lobby.");});
+ window.addEventListener("beforeunload",()=>{if(socket)socket.close();});
+ const originalDraw=window.draw;
+ if(typeof originalDraw==="function")window.draw=function(dark){originalDraw(dark);if(!remotePlayers.size||!p||!c||!x)return;const w=c.clientWidth,h=c.clientHeight;for(const player of remotePlayers.values()){if(player.realm!==realm)continue;const sx=w/2+player.x-p.x,sy=h/2+player.y-p.y;if(sx< -40||sy< -40||sx>w+40||sy>h+40)continue;x.fillStyle="#7ef0e055";x.beginPath();x.arc(sx,sy,22,0,Math.PI*2);x.fill();x.fillStyle="#7ef0e0";x.beginPath();x.arc(sx,sy,13,0,Math.PI*2);x.fill();x.fillStyle="#140a24";x.beginPath();x.arc(sx,sy,4,0,Math.PI*2);x.fill();x.fillStyle="#e8ddc8";x.font="12px Georgia";x.textAlign="center";x.fillText(player.name,sx,sy-23);}};
+ window.setInterval(()=>{if(socket&&socket.readyState===WebSocket.OPEN&&run&&p&&performance.now()-lastSent>=100){lastSent=performance.now();socket.send(JSON.stringify({type:"state",x:p.x,y:p.y,realm:realm}));}},50);
 })();
