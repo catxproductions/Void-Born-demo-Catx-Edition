@@ -36,7 +36,7 @@ body[data-mode=m] #acts{display:flex}
 #ot{font-size:28px;font-weight:400;font-style:italic;animation:in 3s both}
 #go,#od,#cont{animation:in 1s 2.5s both}
 #od{max-width:52ch;font-size:13px;opacity:.8}
-#md:not([hidden]){display:flex;flex-direction:column;gap:22px;align-items:center}
+#md:not([hidden]),#menu:not([hidden]){display:flex;flex-direction:column;gap:22px;align-items:center}#menu h1{font-size:42px;font-weight:400;letter-spacing:.12em;color:var(--bone);text-shadow:0 0 18px #a46bff88}#menu .menutag{font-style:italic;opacity:.75}#menu-actions{display:flex;flex-direction:column;gap:12px;width:min(240px,80vw)}#menu-actions button{padding:13px 18px;font-size:17px;border-color:var(--soul)}#menu-actions #newgame{background:#a46bff44}
 #md h1{font-size:26px;font-weight:400;font-style:italic}
 #mb{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 #mb button{width:176px;padding:16px 10px;font-size:18px;display:flex;flex-direction:column;gap:6px;border-color:var(--soul)}
