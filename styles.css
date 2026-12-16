@@ -44,3 +44,15 @@ body[data-mode=m] #acts{display:flex}
 #intro:not([hidden]){display:contents}
 @keyframes in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#ot,#go,#od,#cont{animation:none}}
+
+#mp-panel:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:14px;width:min(380px,92vw);max-height:90vh;overflow-y:auto}
+#mp-panel h1{font-size:27px;font-weight:400;letter-spacing:.08em}
+#mp-panel h2,#mp-panel h3{font-size:17px;font-weight:400}
+#mp-panel label{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;font-size:12px}
+#mp-panel input{width:100%;padding:10px;background:#140a24;color:var(--bone);border:1px solid var(--rift);border-radius:4px;font:inherit}
+#mp-connect:not([hidden]),#mp-lobby:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#mp-connect button,#mp-lobby button,#mp-back{min-width:180px;padding:10px 14px;border-color:var(--soul)}
+#mp-player-list{list-style:none;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
+#mp-player-list li{padding:8px;background:#2a1c3f;border:1px solid #7ef0e055;border-radius:4px}
+#mp-code-display{color:var(--soul);letter-spacing:.16em;font-size:22px}
+#mp-status{max-width:44ch;font-size:13px;opacity:.85}
