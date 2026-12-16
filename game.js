@@ -5,7 +5,7 @@ function quick(k){const a=G(k);if(!a)return;const d=fz?(SMELT[a.id]?60:a.id=='co
 
 function interact(){if(!$('bagp').hidden){act('bag');return}if(realm=='void'&&!port.fixed&&D(port,p)<90)act('fix');else if(near()||fz||cz)act('open')}
 const HELP={p:'Move with WASD or the arrow keys and aim with the mouse. Click or Space to hit. Keys 1 to 8 or the mouse wheel pick a hotbar slot. E eats, F interacts, I opens your inventory and crafting, Q dashes, hold R to charge a blast, M toggles sound. Drag items to move them or trash them. Use the compass to find runes and the broken portal. Hit a wall while holding 2 copper or iron bars to reinforce it.',m:'Drag anywhere on the screen to move. Tap Hit to attack or place things. Tap a hotbar slot to pick it. Bag holds your inventory, armor, gemstone and crafting. Drag items to move them or trash them. Hold Blast to charge it. Use the compass to find runes and the broken portal. Hit a wall while holding 2 copper or iron bars to reinforce it.'};
-function setMode(m){MODE=m;document.body.dataset.mode=m;$('md').hidden=true;$('intro').hidden=false;$('od').textContent=HELP[m]}
+function setMode(m){MODE=m;document.body.dataset.mode=m;$('md').hidden=true;$('intro').hidden=true;$('menu').hidden=false;$('continuegame').hidden=!hasSave();$('od').textContent=HELP[m] }
 function join(){if(sp.met){sp.x=p.x-30;sp.y=p.y+30}}
 function enter(r){realm=r;objs=worlds[r];fx=[];trail=[];mons=[];shots=[];p.dt=0;$('panel').hidden=true;if(r=='forest'){p.x=0;p.y=0;say('The forest. Something glows far to the north-east.')}else{p.x=GATE.x;p.y=GATE.y-110;say('Back on the island.')}join()}
 function talkNext(){if(ch)return;ti++;const l=ti==SPIRIT.length-1;$('dlgn').textContent=SPEAKER;$('dlgt').textContent=SPIRIT[ti];$('dlgx').hidden=l;$('dlgc').hidden=!l;ch=l;$('dlg').hidden=false}
@@ -54,6 +54,9 @@ svt-=dt;if((sv-=dt)<=0){sv=15;save()}
 mt-=dt;if(mt<0)$('msg').textContent='';if(p.hp<=0&&pw('rez')&&t>=(p.rz||0)){p.hp=35;p.rz=t+pw('rez');spark(p,'#ffd36b',40);snd(500,.4,'sine',.07,400);say('Your gem pulls you back from death!')}if(p.hp<=0)end();return dark}
 
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(run)draw(update(dt));requestAnimationFrame(loop)}
+$('newgame').onclick=()=>{$('menu').hidden=true;$('intro').hidden=false;$('cont').hidden=true;$('go').textContent='Wake'};
+$('continuegame').onclick=()=>{$('ov').style.display='none';keys={};drag=null;load()||reset();run=true};
+$('controls').onclick=()=>{$('menu').hidden=true;$('md').hidden=false};
 $('go').onclick=()=>{$('ov').style.display='none';$('go').blur();keys={};drag=null;reset();run=true};
 addEventListener('keydown',e=>{if(!run)return;const k=e.code=='Backslash'||e.code=='IntlBackslash'||e.key=='|'?String.fromCharCode(92):e.key.toLowerCase();if(!e.repeat&&!['shift','control','alt','meta'].includes(k)){if(k=='\\'){if(++bs>=15){bs=0;dev=!dev;say(dev?'Dev mode on. Everything is free.':'Dev mode off.')}}else bs=0}
 if(ani)return;if(ti>=0){if(ch){if(k=='y')choose(1);if(k=='n')choose(0)}else if([' ','enter','e'].includes(k)){e.preventDefault();if(!e.repeat)talkNext()}return}if(k==' '||k.startsWith('arrow'))e.preventDefault();keys[k]=1;if(k.startsWith('arrow')||'wasd'.includes(k))mouse=null;
@@ -70,6 +73,6 @@ addEventListener('pointerup',e=>{if(from==null)return;const el=document.elementF
 if(k==8){PUT(from,null)}else if(k!=from&&OK(k,a)&&OK(from,b)){if(a&&b&&a.id==b.id&&!DUR[a.id]&&!ARM[a.id]&&!GEM[a.id]){b.n+=a.n;PUT(from,null)}else{PUT(from,b||null);PUT(k,a)}if(k<8)sel=k}else if(k==from&&k<8)sel=k;else if(k==from&&k==62)fout();else if(k==from&&k>=20&&k<36)quick(k);else if(k==from&&k>=100)chestOut(k);if(k==from&&G(k)&&GEM[G(k).id])$('gd').textContent=gdesc(G(k).id)}from=null;$('held').hidden=true;hot()});
 addEventListener('pointercancel',()=>{from=null;$('held').hidden=true});addEventListener('wheel',e=>{if(!run||!$('bagp').hidden||document.body.dataset.mode!='p')return;sel=(sel+(e.deltaY>0?1:7))%8;hot()},{passive:true});
 document.querySelectorAll('[data-a]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();act(b.dataset.a)});
-document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>setMode(b.dataset.md));$('chm').onclick=()=>{$('intro').hidden=true;$('md').hidden=false};document.querySelector(matchMedia('(pointer:coarse)').matches?'[data-md=m]':'[data-md=p]').classList.add('sug');
+document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>setMode(b.dataset.md));$('chm').onclick=()=>{$('intro').hidden=true;$('menu').hidden=true;$('md').hidden=false};document.querySelector(matchMedia('(pointer:coarse)').matches?'[data-md=m]':'[data-md=p]').classList.add('sug');
 reset();if(hasSave()){$('cont').hidden=false;$('go').textContent='New game'}draw(false);requestAnimationFrame(loop);
 
