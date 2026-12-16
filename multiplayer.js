@@ -32,8 +32,8 @@
  $("mp-create").addEventListener("click",()=>{localStorage.setItem("voidborn_player_name",name());createLobby();});
  $("mp-join").addEventListener("click",()=>{const code=$("mp-invite").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){status("Invite codes must be six letters or numbers.");return;}localStorage.setItem("voidborn_player_name",name());connect(code);});
  $("mp-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode||"");status("Invite code copied.");}catch{status("Your invite code is "+roomCode+". Copy it manually.");}});
- $("mp-start-new").addEventListener("click",()=>{if(typeof showSlots==="function")showSlots("new");});
- $("mp-load-save").addEventListener("click",()=>{if(typeof showSlots==="function")showSlots("load");});
+ $("mp-start-new").addEventListener("click",()=>{panel.hidden=true;if(typeof showSlots==="function")showSlots("new");});
+ $("mp-load-save").addEventListener("click",()=>{panel.hidden=true;if(typeof showSlots==="function")showSlots("load");});
  $("slot-back").addEventListener("click",()=>{if(socket&&socket.readyState===WebSocket.OPEN){$("menu").hidden=true;panel.hidden=false;}});
  $("mp-leave").addEventListener("click",()=>{if(socket)socket.close(1000,"Player left");socket=null;roomCode=null;remotePlayers.clear();showLobby(false);status("You left the lobby.");});
  window.addEventListener("beforeunload",()=>{if(socket)socket.close();});
