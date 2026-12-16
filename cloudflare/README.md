@@ -8,8 +8,14 @@ Cloudflare Worker for private four-player co-op lobbies.
 - Four players maximum per lobby.
 - Invite codes expire after six hours; empty rooms are cleaned up after fifteen minutes.
 
-Deploy this as a separate Worker named void-born-multiplayer. Do not replace the existing agent-five-auth Worker.
+The separate Cloudflare Worker is deployed as `void-born-multiplayer` at:
 
-The root multiplayer.js client uses the deployed Worker URL. Replace WORKERS_SUBDOMAIN with the account's Workers subdomain after deployment.
+`https://void-born-multiplayer.dominik112911.workers.dev`
 
-Current scope: lobby creation, invite-code joining, player roster, and player position/realm broadcasts. Combat, enemies, loot, world generation, save synchronization, and persistent friends/requests are later milestones.
+Do not replace or modify the existing `agent-five-auth` Worker when updating this service.
+
+## Current scope
+
+Lobby creation, invite-code joining, player roster, and player position/realm broadcasts. Combat, enemies, loot, world generation, save synchronization, and persistent friends/requests are later milestones.
+
+The game client entry point is `multiplayer.js` in the repository root.
