@@ -30,7 +30,7 @@ export default {
    const playerId=url.searchParams.get("playerId")||"",name=cleanName(url.searchParams.get("name"));
    if(!/^[a-zA-Z0-9_-]{8,64}$/.test(playerId))return json({error:"Invalid player identity."},400,headers);
    const room=env.GAME_ROOMS.getByName(match[1].toUpperCase());
-   return room.fetch(new Request("https://room.internal/connect?playerId="+encodeURIComponent(playerId)+"&name="+encodeURIComponent(name),request));
+   return room.fetch(request);
   }
   return json({error:"Not found."},404,headers);
  }
@@ -44,9 +44,9 @@ export class GameRoom extends DurableObject {
   return{created:true};
  }
  async fetch(request){
-  const url=new URL(request.url),room=await this.ctx.storage.get("room");
-  if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket")return new Response("Not found",{status:404});
-  if(!room||Date.now()-room.createdAt>=ROOM_TTL_MS)return new Response("Invite code expired or not found.",{status:404});
+  const url=new URL(request.url),match=url.pathname.match(/^\\/api\\/rooms\\/([A-Z0-9]{6})$/i),room=await this.ctx.storage.get("room");
+  if(!match||request.headers.get("Upgrade")!=="websocket")return new Response("Not found",{status:404});
+  if(!room||match[1].toUpperCase()!==room.code||Date.now()-room.createdAt>=ROOM_TTL_MS)return new Response("Invite code expired or not found.",{status:404});
   const playerId=url.searchParams.get("playerId")||"",name=cleanName(url.searchParams.get("name"));
   if(!/^[a-zA-Z0-9_-]{8,64}$/.test(playerId))return new Response("Invalid player identity.",{status:400});
   const sockets=this.ctx.getWebSockets();
