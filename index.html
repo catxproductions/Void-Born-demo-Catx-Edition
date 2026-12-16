@@ -24,7 +24,25 @@
 <div id="csec"><span><b>Crafting</b> <i id="cn"></i></span><div id="rec"></div><div id="need"></div><button id="make">Craft</button></div></div>
 <div id="dlg" hidden><b id="dlgn"></b><p id="dlgt"></p><button id="dlgx">Next</button><div id="dlgc" hidden><button id="dly">Yes</button><button id="dln">No</button></div></div>
 <div id="ov"><div id="md"><h1>How are you playing?</h1><div id="mb"><button data-md="p">Play on PC<small>Keyboard and mouse</small></button><button data-md="m">Play on Mobile<small>Touch controls</small></button></div></div>
-<div id="menu" hidden><h1>VOID BORN</h1><p class="menutag">A child born of the Void.</p><div id="menu-actions"><button id="newgame">New Game</button><button id="continuegame">Load Game</button><button id="controls">Change Controls</button></div></div>
+<div id="menu" hidden><h1>VOID BORN</h1><p class="menutag">A child born of the Void.</p><div id="menu-actions"><button id="newgame">New Game</button><button id="continuegame">Load Game</button><button id="mp-open">Play Online</button><button id="controls">Change Controls</button></div></div>
+<div id="mp-panel" hidden>
+<h1>VOID BORN ONLINE</h1>
+<p id="mp-status">Create a private lobby or enter a friend's invite code.</p>
+<div id="mp-connect">
+<label>Player name<input id="mp-name" maxlength="18" autocomplete="nickname" placeholder="Voidwalker"></label>
+<button id="mp-create">Create Lobby</button>
+<label>Invite code<input id="mp-invite" maxlength="6" autocomplete="off" placeholder="ABC123"></label>
+<button id="mp-join">Join Lobby</button>
+</div>
+<div id="mp-lobby" hidden>
+<h2>Invite Code: <span id="mp-code-display"></span></h2>
+<button id="mp-copy">Copy Invite Code</button>
+<h3>Players</h3><ul id="mp-player-list"></ul>
+<p>Up to four players can join this lobby.</p>
+<button id="mp-leave">Leave Lobby</button>
+</div>
+<button id="mp-back">Back to Main Menu</button>
+</div>
 <div id="slots" hidden><h2 id="slot-title">Choose a save slot</h2><p id="slot-help"></p><div id="slot-list"></div><button id="slot-back">Back</button></div>
 <div id="intro" hidden><h1 id="ot">Through the darkness, a child wakes.</h1>
 <button id="cont" hidden>Continue</button><button id="go">Wake</button>
@@ -34,5 +52,6 @@
 <script src="enemies.js" defer></script>
 <script src="rendering.js" defer></script>
 <script src="game.js" defer></script>
+<script src="multiplayer.js" defer></script>
 </body>
 </html>
